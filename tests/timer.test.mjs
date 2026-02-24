@@ -8,6 +8,19 @@ global.window.AudioContext = class {
     constructor() {
         this.state = 'running';
         this.currentTime = 0;
+        this.sampleRate = 44100;
+        this.destination = {};
+    }
+    createBuffer() {
+        return { length: 1, duration: 1, sampleRate: this.sampleRate };
+    }
+    createBufferSource() {
+        return {
+            buffer: null,
+            connect: () => {},
+            start: () => {},
+            stop: () => {}
+        };
     }
     createOscillator() {
         return {
@@ -112,7 +125,7 @@ function assertEqual(actual, expected, message) {
 
 // --- Tests ---
 
-function runTests() {
+async function runTests() {
     console.log('Running tests for PomodoroTimer...');
     let passed = 0;
     let failed = 0;
@@ -161,7 +174,7 @@ function runTests() {
         els.workInput.value = '25';
         const timer = new PomodoroTimer(els.display, els.startBtn, els.pauseBtn, els.resetBtn, els.workInput, els.breakInput, els.autoStartCheckbox, mockNotifier, els.resetDefaultsBtn);
 
-        timer.start();
+        await timer.start();
 
         assertEqual(timer.isRunning, true, 'Timer should be running after start()');
         assertEqual(els.startBtn.disabled, true, 'Start button should be disabled');
@@ -187,7 +200,7 @@ function runTests() {
         els.workInput.value = '25';
         const timer = new PomodoroTimer(els.display, els.startBtn, els.pauseBtn, els.resetBtn, els.workInput, els.breakInput, els.autoStartCheckbox, mockNotifier, els.resetDefaultsBtn);
 
-        timer.start();
+        await timer.start();
         advanceTime(5);
         timer.pause();
 
@@ -214,7 +227,7 @@ function runTests() {
         els.workInput.value = '25';
         const timer = new PomodoroTimer(els.display, els.startBtn, els.pauseBtn, els.resetBtn, els.workInput, els.breakInput, els.autoStartCheckbox, mockNotifier, els.resetDefaultsBtn);
 
-        timer.start();
+        await timer.start();
         advanceTime(100);
         timer.reset();
 
@@ -251,14 +264,14 @@ function runTests() {
         assertEqual(els.display.textContent, '30:00', 'Display should update');
 
         // Start timer
-        timer.start();
+        await timer.start();
         els.workInput.value = '40';
         if (els.workInput.listeners['change']) {
             els.workInput.listeners['change'].forEach(cb => cb({ target: els.workInput }));
         }
 
         // Should NOT update while running
-        assertEqual(timer.timeLeft < 30 * 60 + 1, true, 'timeLeft should not jump to new input value while running');
+        assertEqual(timer.timeLeft <= 30 * 60, true, 'timeLeft should not jump to new input value while running');
 
         console.log('PASS');
         passed++;
@@ -281,7 +294,7 @@ function runTests() {
         timer.timeLeft = 2;
         timer.updateDisplay();
 
-        timer.start();
+        await timer.start();
 
         // Advance 1 second -> 1 second left
         advanceTime(1);
@@ -315,15 +328,13 @@ function runTests() {
         els.workInput.value = '25';
         const timer = new PomodoroTimer(els.display, els.startBtn, els.pauseBtn, els.resetBtn, els.workInput, els.breakInput, els.autoStartCheckbox, mockNotifier, els.resetDefaultsBtn);
 
-        timer.start();
+        await timer.start();
         const initialTimerId = timer.timerId;
 
         // Try to start again
-        timer.start();
+        await timer.start();
 
-        if (timer.timerId !== initialTimerId) {
-             throw new Error('Timer ID changed! Multiple intervals might be running.');
-        }
+        assertEqual(timer.timerId, initialTimerId, 'Timer ID changed! Multiple intervals might be running.');
 
         // Verify time decreases correctly (not double speed)
         const timeBefore = timer.timeLeft;
@@ -331,9 +342,7 @@ function runTests() {
         const timeAfter = timer.timeLeft;
 
         // If two intervals running, timeLeft would decrease by 2
-        if (timeBefore - timeAfter !== 1) {
-             throw new Error(`Time decreased by ${timeBefore - timeAfter} seconds instead of 1. Likely duplicate intervals.`);
-        }
+        assertEqual(timeBefore - timeAfter, 1, `Time decreased by ${timeBefore - timeAfter} seconds instead of 1. Likely duplicate intervals.`);
 
         console.log('PASS');
         passed++;
@@ -352,7 +361,7 @@ function runTests() {
 
         // Scenario: Reset from Break Session
         timer.isWorkSession = false; // Force break session state
-        timer.start(); // Start it running
+        await timer.start(); // Start it running
 
         // Spy on pause
         let pauseCalled = false;
@@ -493,6 +502,37 @@ function runTests() {
         assertEqual(String(stored.work), '25', 'Persisted work should be 25');
         assertEqual(String(stored.break), '5', 'Persisted break should be 5');
         assertEqual(stored.autoStart, false, 'Persisted autoStart should be false');
+
+        console.log('PASS');
+        passed++;
+    } catch (e) {
+        console.error('FAIL:', e.message);
+        failed++;
+    }
+
+    // Test: getValidTime validation edge cases
+    try {
+        resetMocks();
+        console.log('Test: getValidTime validation edge cases');
+        const els = createElements();
+        const timer = new PomodoroTimer(els.display, els.startBtn, els.pauseBtn, els.resetBtn, els.workInput, els.breakInput, els.autoStartCheckbox, mockNotifier, els.resetDefaultsBtn);
+
+        const testCases = [
+            { input: '25', expected: 25, label: 'Positive integer' },
+            { input: '0', expected: 1, label: 'Zero' },
+            { input: '-5', expected: 1, label: 'Negative integer' },
+            { input: '', expected: 1, label: 'Empty string' },
+            { input: 'abc', expected: 1, label: 'Non-numeric string' },
+            { input: '25.5', expected: 25, label: 'Float (parsed as int)' },
+            { input: '0.5', expected: 1, label: 'Float < 1' }
+        ];
+
+        testCases.forEach(tc => {
+            els.workInput.value = tc.input;
+            const result = timer.getValidTime(els.workInput);
+            assertEqual(result, tc.expected, `Result for ${tc.label} ("${tc.input}") should be ${tc.expected}`);
+            assertEqual(Number(els.workInput.value), tc.expected, `Input value for ${tc.label} ("${tc.input}") should be updated to ${tc.expected}`);
+        });
 
         console.log('PASS');
         passed++;
