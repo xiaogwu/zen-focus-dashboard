@@ -158,6 +158,18 @@ class MockHTMLElement {
         return index > -1 && index < siblings.length - 1 ? siblings[index + 1] : null;
     }
 
+    get nextElementSibling() {
+        return this.nextSibling;
+    }
+
+    get firstElementChild() {
+        return this.children[0] || null;
+    }
+
+    get lastElementChild() {
+        return this.children[this.children.length - 1] || null;
+    }
+
     querySelector(selector) {
         if (selector.startsWith('.')) {
             const className = selector.substring(1);
