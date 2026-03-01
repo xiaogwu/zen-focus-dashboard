@@ -1,0 +1,3 @@
+## 2024-10-24 - Interactive DIVs Without Keyboard Support
+**Learning:** Adding `cursor: pointer` and a click handler to a non-interactive element like a `div` (such as the `.weather-temp` unit toggle) makes it look clickable to mouse users but completely hides the functionality from keyboard and screen reader users. It lacks focusability (`tabindex`), semantic meaning (`role="button"`), and keyboard activation (`keydown` for Enter/Space).
+**Action:** Whenever converting a static element into an interactive control, always implement the full button pattern: `tabindex="0"`, `role="button"`, `aria-label` (if text isn't descriptive enough), a `keydown` listener for Enter/Space, and `:focus-visible` styling. Or better yet, use a native `<button>` element if styling permits.
