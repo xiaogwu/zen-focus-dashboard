@@ -1,0 +1,3 @@
+## 2024-03-01 - Caching DOM queries in reconciliation loops
+**Learning:** In vanilla JS components that use a Virtual DOM-like reconciliation pattern (looping over data and updating corresponding DOM nodes), `querySelector` becomes a significant bottleneck. Even though the DOM mutations are guarded by equality checks, the queries themselves are executed on every render cycle.
+**Action:** Cache references to child elements directly on the parent DOM node during creation. Use `element._cachedChild || element.querySelector(...)` during updates to avoid O(N * M) DOM queries where N is the list size and M is queries per item.
