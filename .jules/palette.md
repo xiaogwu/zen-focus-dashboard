@@ -1,0 +1,3 @@
+## 2024-05-18 - Missing Disabled State Styles for Javascript Managed Buttons
+**Learning:** Setting the `disabled` attribute on an element via Javascript (like in `.timer-controls button`) doesn't automatically provide a visual cue to users unless corresponding `:disabled` CSS styles are explicitly defined. This leads to poor UX as users don't understand why a button is unclickable.
+**Action:** Always ensure that when button interactive states (`disabled`, `loading`) are manipulated in JS, there are clear, intuitive corresponding CSS states (like opacity and cursor changes) defined in the stylesheets.
