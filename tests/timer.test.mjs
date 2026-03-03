@@ -29,6 +29,15 @@ global.window.AudioContext = class {
             }
         };
     }
+    createBuffer() {
+        return {};
+    }
+    createBufferSource() {
+        return {
+            connect: () => {},
+            start: () => {}
+        };
+    }
     resume() {}
 };
 global.window.webkitAudioContext = global.window.AudioContext;
@@ -112,7 +121,7 @@ function assertEqual(actual, expected, message) {
 
 // --- Tests ---
 
-function runTests() {
+async function runTests() {
     console.log('Running tests for PomodoroTimer...');
     let passed = 0;
     let failed = 0;
@@ -161,7 +170,7 @@ function runTests() {
         els.workInput.value = '25';
         const timer = new PomodoroTimer(els.display, els.startBtn, els.pauseBtn, els.resetBtn, els.workInput, els.breakInput, els.autoStartCheckbox, mockNotifier, els.resetDefaultsBtn);
 
-        timer.start();
+        await timer.start();
 
         assertEqual(timer.isRunning, true, 'Timer should be running after start()');
         assertEqual(els.startBtn.disabled, true, 'Start button should be disabled');
@@ -187,7 +196,7 @@ function runTests() {
         els.workInput.value = '25';
         const timer = new PomodoroTimer(els.display, els.startBtn, els.pauseBtn, els.resetBtn, els.workInput, els.breakInput, els.autoStartCheckbox, mockNotifier, els.resetDefaultsBtn);
 
-        timer.start();
+        await timer.start();
         advanceTime(5);
         timer.pause();
 
@@ -214,7 +223,7 @@ function runTests() {
         els.workInput.value = '25';
         const timer = new PomodoroTimer(els.display, els.startBtn, els.pauseBtn, els.resetBtn, els.workInput, els.breakInput, els.autoStartCheckbox, mockNotifier, els.resetDefaultsBtn);
 
-        timer.start();
+        await timer.start();
         advanceTime(100);
         timer.reset();
 
@@ -251,7 +260,7 @@ function runTests() {
         assertEqual(els.display.textContent, '30:00', 'Display should update');
 
         // Start timer
-        timer.start();
+        await timer.start();
         els.workInput.value = '40';
         if (els.workInput.listeners['change']) {
             els.workInput.listeners['change'].forEach(cb => cb({ target: els.workInput }));
@@ -281,7 +290,7 @@ function runTests() {
         timer.timeLeft = 2;
         timer.updateDisplay();
 
-        timer.start();
+        await timer.start();
 
         // Advance 1 second -> 1 second left
         advanceTime(1);
@@ -315,11 +324,11 @@ function runTests() {
         els.workInput.value = '25';
         const timer = new PomodoroTimer(els.display, els.startBtn, els.pauseBtn, els.resetBtn, els.workInput, els.breakInput, els.autoStartCheckbox, mockNotifier, els.resetDefaultsBtn);
 
-        timer.start();
+        await timer.start();
         const initialTimerId = timer.timerId;
 
         // Try to start again
-        timer.start();
+        await timer.start();
 
         if (timer.timerId !== initialTimerId) {
              throw new Error('Timer ID changed! Multiple intervals might be running.');
@@ -352,7 +361,7 @@ function runTests() {
 
         // Scenario: Reset from Break Session
         timer.isWorkSession = false; // Force break session state
-        timer.start(); // Start it running
+        await timer.start(); // Start it running
 
         // Spy on pause
         let pauseCalled = false;

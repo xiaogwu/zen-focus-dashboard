@@ -130,6 +130,12 @@ main {
     background-color: #357abd;
 }
 
+.timer-controls button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: #999;
+}
+
 .timer-settings {
     margin-top: 1rem;
     display: flex;

@@ -13,13 +13,14 @@ export function showNotification(message, type = 'info') {
     // Add close button
     const closeBtn = document.createElement('button');
     closeBtn.className = 'toast-close-btn';
-    closeBtn.innerHTML = '&times;';
-    closeBtn.onclick = () => {
+    closeBtn.textContent = '\u00D7';
+    closeBtn.setAttribute('aria-label', 'Close notification');
+    closeBtn.addEventListener('click', () => {
         toast.remove();
         if (container.children.length === 0) {
             container.remove();
         }
-    };
+    });
     toast.appendChild(closeBtn);
 
     container.appendChild(toast);
