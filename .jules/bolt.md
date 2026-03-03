@@ -1,0 +1,3 @@
+## 2024-05-15 - DOM Traversal Bottleneck in TaskManager Render Loop
+**Learning:** Repetitive `querySelector` calls within hot loops like `TaskManager.updateTaskElement` can become a significant performance bottleneck, especially in environments utilizing simulated or mocked DOMs, and scales poorly with increasing list size.
+**Action:** Always cache references to necessary child DOM elements (e.g., `li._taskCheckbox`, `li._taskSpan`, `li._deleteBtn`) on the parent element during initial creation (`createTaskElement`) to bypass expensive subtree traversals during subsequent render updates.

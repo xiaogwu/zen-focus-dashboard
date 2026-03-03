@@ -159,8 +159,10 @@ export class TaskManager {
         li.appendChild(checkbox);
         li.appendChild(span);
         li.appendChild(deleteBtn);
-        // Cache span reference for performance to avoid querySelector in render loop
+        // Cache references for performance to avoid querySelector in hot loops
+        li._taskCheckbox = checkbox;
         li._taskSpan = span;
+        li._deleteBtn = deleteBtn;
         return li;
     }
 
@@ -170,17 +172,17 @@ export class TaskManager {
             li.classList.toggle('completed', task.completed);
         }
 
-        const checkbox = li.querySelector('.task-checkbox');
+        const checkbox = li._taskCheckbox;
         if (checkbox) {
             checkbox.checked = task.completed;
             checkbox.setAttribute('aria-label', `Mark "${task.text}" as ${task.completed ? 'incomplete' : 'complete'}`);
         }
 
-        const span = li.querySelector('span');
+        const span = li._taskSpan;
         if (span) {
             if (span.textContent !== task.text) {
                 span.textContent = task.text;
-                const deleteBtn = li.querySelector('.delete-btn');
+                const deleteBtn = li._deleteBtn;
                 if (deleteBtn) {
                     deleteBtn.setAttribute('aria-label', `Delete task: ${task.text}`);
                 }
@@ -191,7 +193,7 @@ export class TaskManager {
     startEdit(li, taskId) {
         if (li.classList.contains('editing')) return;
 
-        const span = li.querySelector('span');
+        const span = li._taskSpan;
         if (!span) return;
 
         const originalText = span.textContent;
