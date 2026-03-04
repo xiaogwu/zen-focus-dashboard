@@ -1,0 +1,3 @@
+## 2024-05-24 - Dynamic Disabled State Visibility
+**Learning:** For vanilla JS components, dynamically managed interactive element attributes (such as `disabled`) must always be paired with explicit CSS pseudo-class styles (e.g., `:disabled`) to ensure visual state clarity and prevent user confusion. Without explicit visual cues, keyboard focus and click behavior might suggest an element is active when it is functionally inert.
+**Action:** Always verify that JavaScript logic which toggles `disabled` states is accompanied by corresponding `:disabled` CSS rules (and updated `:not(:disabled)` hover states) during UX reviews.
