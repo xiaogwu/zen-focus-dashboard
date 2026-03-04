@@ -29,6 +29,7 @@ export class PomodoroTimer {
         this.bindEvents();
         this.updateDisplay();
         this.updateSessionIndicator();
+        this.toggleControls(this.isRunning);
     }
 
     loadSettings() {
