@@ -1,0 +1,3 @@
+## 2025-03-04 - Optimize DOM Sub-Element Access in TaskManager Render Loop
+**Learning:** In `js/modules/tasks.js`, `TaskManager.updateTaskElement` uses repeated `querySelector` calls to access sub-elements (`checkbox`, `span`, `deleteBtn`) in a render loop. Profiling showed that finding these elements during repetitive UI updates significantly decreases performance.
+**Action:** Caching these created sub-elements as properties on the parent node (e.g., `li._taskCheckbox = checkbox`) and referencing those properties avoids redundant DOM lookups. Apply this optimization specifically to elements dynamically generated in tight loops to boost performance without complicating the code structure.
