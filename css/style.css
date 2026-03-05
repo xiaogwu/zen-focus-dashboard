@@ -110,7 +110,7 @@ main {
     background-color: var(--secondary-color);
 }
 
-#timer-section.break-mode .timer-controls button:hover {
+#timer-section.break-mode .timer-controls button:not(:disabled):hover {
     background-color: #3ecfaf;
 }
 
@@ -123,11 +123,16 @@ main {
     border-radius: 5px;
     cursor: pointer;
     font-size: 1rem;
-    transition: background-color 0.3s;
+    transition: background-color 0.3s, opacity 0.3s;
 }
 
-.timer-controls button:hover {
+.timer-controls button:not(:disabled):hover {
     background-color: #357abd;
+}
+
+.timer-controls button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .timer-settings {

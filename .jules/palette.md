@@ -1,0 +1,3 @@
+## 2024-05-18 - Visual State Clarity for Disabled Buttons
+**Learning:** For vanilla JS components, dynamically managed interactive element attributes (such as `disabled`) must always be paired with explicit CSS pseudo-class styles (e.g., `:disabled` and `:not(:disabled):hover`) to ensure visual state clarity and prevent user confusion, as the browser default disabled styles can be insufficient or overridden.
+**Action:** Always add corresponding CSS `:disabled` and `:not(:disabled):hover` styles when managing the disabled state of interactive elements dynamically through JavaScript to improve accessibility and user experience.
