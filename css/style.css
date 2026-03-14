@@ -287,6 +287,12 @@ main {
     color: var(--text-color);
 }
 
+.weather-temp:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
 footer {
     text-align: right;
     font-size: 0.8rem;

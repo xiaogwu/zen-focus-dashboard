@@ -71,7 +71,17 @@ export class WeatherWidget {
 
         if (this.weatherTemp) {
             this.weatherTemp.style.cursor = 'pointer';
+            this.weatherTemp.setAttribute('role', 'button');
+            this.weatherTemp.setAttribute('tabindex', '0');
+            this.weatherTemp.setAttribute('aria-label', 'Toggle temperature unit');
+
             this.weatherTemp.addEventListener('click', () => this.toggleUnit());
+            this.weatherTemp.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.toggleUnit();
+                }
+            });
         }
     }
 
