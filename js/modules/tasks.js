@@ -109,7 +109,8 @@ export class TaskManager {
 
         const fragment = document.createDocumentFragment();
 
-        this.tasks.forEach((task, index) => {
+        let currentChild = this.listElement.firstElementChild;
+        this.tasks.forEach((task) => {
             const taskId = String(task.id);
             let li = existingElements.get(taskId);
 
@@ -120,10 +121,11 @@ export class TaskManager {
                 li = this.createTaskElement(task);
             }
 
-            const currentChild = this.listElement.children[index];
             if (currentChild) {
                 if (currentChild !== li) {
                     this.listElement.insertBefore(li, currentChild);
+                } else {
+                    currentChild = currentChild.nextElementSibling;
                 }
             } else {
                 fragment.appendChild(li);
