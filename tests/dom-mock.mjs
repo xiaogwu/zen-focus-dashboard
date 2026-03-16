@@ -22,6 +22,7 @@ class MockHTMLElement {
         this._innerHTML = '';
         this.textContent = '';
         this.value = '';
+        this.disabled = false;
         this.parentElement = null;
 
         // Dialog specific properties
