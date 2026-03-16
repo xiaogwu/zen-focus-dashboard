@@ -1,3 +1,8 @@
+// Security: Frame-busting fallback for environments not enforcing security headers (e.g., local dev)
+if (window.top !== window.self) {
+    window.top.location = window.self.location;
+}
+
 import { TaskManager } from './modules/tasks.js';
 import { PomodoroTimer } from './modules/timer.js';
 import { BackgroundManager } from './modules/background.js';
