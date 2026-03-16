@@ -3,6 +3,11 @@ import { PomodoroTimer } from './modules/timer.js';
 import { BackgroundManager } from './modules/background.js';
 import { WeatherWidget } from './modules/weather.js';
 
+// Client-side clickjacking fallback (frame-busting)
+if (window.top !== window.self) {
+    window.top.location = window.self.location;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     // Initialize Task Manager
     const taskList = document.getElementById('task-list');
