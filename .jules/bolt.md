@@ -1,0 +1,3 @@
+## 2024-05-24 - Cache DOM Element References for High-Frequency Render Loops
+**Learning:** In vanilla JS applications where components manage their own DOM and reconcile changes dynamically without a Virtual DOM (like `TaskManager`'s `render` loop), repeatedly calling `.querySelector()` inside iteration loops introduces significant layout thrashing and slows down updates.
+**Action:** Always cache references to child elements created dynamically (e.g. storing `li._taskCheckbox = checkbox;`) within the parent element element upon creation (`createTaskElement`), so that high-frequency updates (`updateTaskElement`) can directly modify properties, reducing rendering overhead to O(1) instead of traversing the sub-DOM.
